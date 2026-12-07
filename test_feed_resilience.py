@@ -184,6 +184,16 @@ def test_imweb_card_parse():
     assert b.in_stock and b.url == "https://www.doancompany.kr/GREEN/?idx=130"
 
 
+def test_cafe24_soldout_overlay():
+    from scrapers.coffeelibre import CoffeeLibreScraper
+    li = ('<li><p class="name"><strong><a href="/product/x/%d/category/48/">[생두] 케냐 키암부</a></strong></p>'
+          '<a href="/product/x/%d/category/48/" class="soldOut%s"></a><span>19,000원</span></li>')
+    html = '<ul class="prdList">' + li % (1, 1, " displaynone") + li % (2, 2, "") + "</ul>"
+    a, b = CoffeeLibreScraper()._parse_list(html)
+    assert (a.sku, a.in_stock, a.price_krw) == ("libre:1", True, 19000)
+    assert (b.sku, b.in_stock) == ("libre:2", False)
+
+
 if __name__ == "__main__":
     for fn in [v for k, v in sorted(vars().items()) if k.startswith("test_")]:
         fn(); print("ok", fn.__name__)

@@ -1,5 +1,7 @@
-"""커피 리브레 — Cafe24 older skin, /product/detail.html?product_no=NNNN URLs.
-Catalog category 57 = 생두소분 (1kg vacuum-packed portions).
+"""커피 리브레 — Cafe24.
+2026-12 개편: 생두가 옛 '생두소분' 카테고리(57, 지금은 빈 페이지)에서 상단 메뉴
+'생두'(cate_no=48)로 옮겨졌다. 상품 URL 도 /product/<slug>/<product_no>/category/48/
+형태라 product_no 는 그대로이고, 옛 SKU 와 이어진다.
 Most items often show SOLDOUT — the bot will alert when fresh stock comes in.
 """
 from scrapers.base import Cafe24Scraper
@@ -9,8 +11,7 @@ class CoffeeLibreScraper(Cafe24Scraper):
     name = "libre"
     supplier_name = "커피 리브레"
     base = "https://coffeelibre.kr"
-    # 생두소분 카테고리 (57). 정렬 옵션이 없으면 기본 신상품순으로 추정됨.
-    catalog_url_template = "{base}/category/생두소분/57/?page={page}"
-    # 리브레는 product/detail.html 패턴이므로 이 토큰으로 필터
-    url_must_contain = ("/product/detail.html",)
-    default_unit_g = 1000   # 모든 상품이 "1kg 소분 진공포장"
+    cate_nos = (48,)
+    # 사이드바 추천 상품(원두, 드립백 등) 섞임 방지: 생두 카테고리 링크만
+    url_must_contain = ("/category/48/",)
+    default_unit_g = 1000   # 모든 상품이 1kg 단위

@@ -276,7 +276,11 @@ class Cafe24Scraper(Scraper):
 
             text = node.text()
             price = parse_price_krw(text)
-            in_stock = not any(m in text for m in self.sold_out_markers)
+            # 스킨에 따라 품절이 글자가 아니라 오버레이 링크(a.soldOut)로만 표시된다.
+            # 재고가 있으면 그 링크에 displaynone 이 붙어 숨겨진다 (리브레 2026-12).
+            so = node.css_first("a.soldOut")
+            so_visible = so is not None and "displaynone" not in (so.attributes.get("class") or "")
+            in_stock = not so_visible and not any(m in text for m in self.sold_out_markers)
             unit = parse_unit_g(name, default=self.default_unit_g)
 
             yield Product(
