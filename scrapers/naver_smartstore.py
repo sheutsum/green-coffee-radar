@@ -362,3 +362,17 @@ class GimisaScraper(NaverSmartStoreScraper):
     category_id = "59dc91aff0c04921a19ddc9b8fe553a2"
 
 # doan(doanselectshop)은 2026-11 자사몰로 이전 → scrapers/imweb.py
+
+
+class MgpgScraper(NaverSmartStoreScraper):
+    name = "mgpg"
+    supplier_name = "MGPG"
+    store_id = "mgpg"
+    category_id = "1aa344d53c8547339da103a6b175c49e"
+
+    def fetch(self) -> list[Product]:
+        import httpx
+
+        response = httpx.get(self._catalog_url(1), timeout=30)
+        response.raise_for_status()
+        return list({p.sku: p for p in self._extract_products(response.text)}.values())

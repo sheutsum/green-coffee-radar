@@ -18,7 +18,7 @@ from scrapers.coffeelibre import CoffeeLibreScraper
 from scrapers.cobeans import CobeansScraper, AlmacieloScraper
 from scrapers.blackroad import BlackRoadScraper
 from scrapers.naver_smartstore import (
-    VerdeTradeScraper, RyubeansScraper, ChBeanScraper,
+    MgpgScraper, VerdeTradeScraper, RyubeansScraper, ChBeanScraper,
     AyantuScraper, GimisaScraper,
 )
 from scrapers.sixshop import (
@@ -62,6 +62,7 @@ SCRAPERS = [
     UnicoCoffeeScraper(),
     EthicoCoffeeScraper(),
     FalconMicroScraper(),
+    MgpgScraper(),
     VerdeTradeScraper(),
     RyubeansScraper(),
     ChBeanScraper(),
@@ -87,7 +88,7 @@ DB_PATH = os.environ.get("RADAR_DB", "seen.sqlite")
 # 2026-11-06 시험: 나머지는 20분마다, 이 곳들은 1시간마다만 친다. 네이버는 Referer
 # 우회 하나로 버티는 중이라 요청을 늘리면 막힐 수 있고, falcon(Cloudflare 지문 차단)과
 # blessbean(IP 차단)은 자주 쳐봐야 차단만 굳는다. 건너뛴 회차엔 직전 피드에서 물려온다.
-SLOW = {"verde", "ryubeans", "chbean", "ayantu", "gimisa", "falcon", "blessbean"}
+SLOW = {"mgpg", "verde", "ryubeans", "chbean", "ayantu", "gimisa", "falcon", "blessbean"}
 SLOW_EVERY = timedelta(minutes=55)
 
 
@@ -128,7 +129,12 @@ def main() -> int:
             errors.append(scraper.name)
             continue
 
+        baseline = scraper.name == "mgpg" and not conn.execute(
+            "SELECT 1 FROM seen WHERE sku LIKE 'mgpg:%' LIMIT 1"
+        ).fetchone()
         new = diff_and_record(conn, products)
+        if baseline:
+            new = []
         print(f"{scraper.name}: {len(products):3d} total, {len(new):3d} new")
         total_new += len(new)
         all_products.extend(products)
