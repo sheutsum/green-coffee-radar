@@ -9,7 +9,6 @@ from pathlib import Path
 # Allow running from project root
 sys.path.insert(0, str(Path(__file__).parent))
 
-from core.blessbean_alert import claim
 from core.state import connect, diff_and_record
 from core.notify import send, DRY_RUN
 from tools.build_feed import write_feed
@@ -34,7 +33,6 @@ from scrapers.godomall import (
     SewoongScraper,
 )
 from scrapers.makeshop import AsianBeanScraper
-from scrapers.youngcart import BlessBeanScraper
 from scrapers.shopify import FalconMicroScraper
 from scrapers.imweb import DoanScraper
 
@@ -57,7 +55,6 @@ SCRAPERS = [
     AsianBeanScraper(),
     AlmacieloScraper(),
     SewoongScraper(),
-    BlessBeanScraper(),
     KoffeeRouteScraper(),
     HankookCoffeeTradingScraper(),
     UnicoCoffeeScraper(),
@@ -87,9 +84,9 @@ BLOCKED = [
 DB_PATH = os.environ.get("RADAR_DB", "seen.sqlite")
 
 # 2026-11-06 시험: 나머지는 20분마다, 이 곳들은 1시간마다만 친다. 네이버는 Referer
-# 우회 하나로 버티는 중이라 요청을 늘리면 막힐 수 있고, falcon(Cloudflare 지문 차단)과
-# blessbean(IP 차단)은 자주 쳐봐야 차단만 굳는다. 건너뛴 회차엔 직전 피드에서 물려온다.
-SLOW = {"mgpg", "verde", "ryubeans", "chbean", "ayantu", "gimisa", "falcon", "blessbean"}
+# 우회 하나로 버티는 중이라 요청을 늘리면 막힐 수 있고, falcon(Cloudflare 지문 차단)은
+# 자주 쳐봐야 차단만 굳는다. 건너뛴 회차엔 직전 피드에서 물려온다.
+SLOW = {"mgpg", "verde", "ryubeans", "chbean", "ayantu", "gimisa", "falcon"}
 SLOW_EVERY = timedelta(minutes=55)
 
 
@@ -141,8 +138,7 @@ def main() -> int:
         all_products.extend(products)
 
         for p in new:
-            if scraper.name != "blessbean" or DRY_RUN or claim(p.sku):
-                send(p)
+            send(p)
 
     # Snapshot the full catalog for the PWA. Done after diff_and_record so
     # first_seen timestamps for brand-new SKUs are already in the DB.
