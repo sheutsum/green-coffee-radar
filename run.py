@@ -9,6 +9,7 @@ from pathlib import Path
 # Allow running from project root
 sys.path.insert(0, str(Path(__file__).parent))
 
+from core.blessbean_alert import claim
 from core.state import connect, diff_and_record
 from core.notify import send, DRY_RUN
 from tools.build_feed import write_feed
@@ -134,7 +135,8 @@ def main() -> int:
         all_products.extend(products)
 
         for p in new:
-            send(p)
+            if scraper.name != "blessbean" or DRY_RUN or claim(p.sku):
+                send(p)
 
     # Snapshot the full catalog for the PWA. Done after diff_and_record so
     # first_seen timestamps for brand-new SKUs are already in the DB.

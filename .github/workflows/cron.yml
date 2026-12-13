@@ -73,6 +73,7 @@ jobs:
       - name: Scrape, notify, build feed
         run: python run.py
         env:
+          GH_TOKEN: ${{ github.token }}
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT:  ${{ secrets.TG_CHAT }}
 

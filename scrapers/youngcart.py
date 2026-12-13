@@ -42,6 +42,7 @@ class YoungcartScraper(Scraper):
     item_selector: str = "li"
     name_selector: str = ".item_tit, .sct_txt a, strong"
     # ------------------------
+    max_retries: int = 3
     max_pages: int = 10
     timeout: int = 20
     sold_out_markers: tuple[str, ...] = ("품절", "SOLD OUT", "SOLDOUT")
@@ -60,7 +61,7 @@ class YoungcartScraper(Scraper):
                 for page in range(1, self.max_pages + 1):
                     if out:
                         polite_sleep()
-                    r = get_with_retry(c, self._catalog_url(ca_id, page))
+                    r = get_with_retry(c, self._catalog_url(ca_id, page), max_retries=self.max_retries)
                     r.raise_for_status()
                     if "접근 불가" in r.text[:200]:
                         # 상점주 IP 차단 페이지(29바이트). 2026-10-02 러너에서 확인.
