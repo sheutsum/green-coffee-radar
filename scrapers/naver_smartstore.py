@@ -369,10 +369,3 @@ class MgpgScraper(NaverSmartStoreScraper):
     supplier_name = "MGPG"
     store_id = "mgpg"
     category_id = "1aa344d53c8547339da103a6b175c49e"
-
-    def fetch(self) -> list[Product]:
-        import httpx
-
-        response = httpx.get(self._catalog_url(1), timeout=30)
-        response.raise_for_status()
-        return list({p.sku: p for p in self._extract_products(response.text)}.values())
